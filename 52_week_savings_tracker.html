@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b2d">
+<title>52 Week Savings Tracker</title>
+<style>
+:root{
+  --bg:#f3f6fb;--surface:#fff;--ink:#172338;--muted:#718096;
+  --navy:#101b2d;--navy2:#1b2b45;--accent:#12a878;--accent-dark:#087e5a;
+  --line:#e5ebf3;--soft:#eaf7f2;--gold:#f3bd55;--shadow:0 12px 34px rgba(21,38,62,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit}
+.app{max-width:1080px;margin:0 auto;padding:24px 18px 42px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{width:42px;height:42px;border-radius:13px;background:var(--navy);display:grid;place-items:center;color:#fff;font-size:21px}
+.brand h1{font-size:17px;margin:0;font-weight:800;letter-spacing:-.3px}
+.brand p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.top-actions{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 13px;font-size:12px;font-weight:700;cursor:pointer}
+.btn:hover{border-color:#b9c8d9}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.hero{background:linear-gradient(120deg,var(--navy),#203b5b);color:#fff;border-radius:22px;padding:26px 26px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:240px;height:240px;border:1px solid rgba(255,255,255,.09);border-radius:50%;right:-50px;top:-115px;box-shadow:0 0 0 28px rgba(255,255,255,.025),0 0 0 58px rgba(255,255,255,.02)}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;position:relative;z-index:1}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.7px;color:#b8c8dc;font-weight:800}
+.hero h2{font-size:clamp(23px,4vw,34px);margin:8px 0 6px;letter-spacing:-1px}
+.hero p{margin:0;color:#c3d0df;font-size:13px}
+.total{text-align:right;min-width:145px}
+.total small{display:block;color:#c3d0df;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}
+.total strong{display:block;font-size:clamp(25px,4vw,36px);color:#69e0b4;margin-top:5px;letter-spacing:-1px}
+.progress-area{margin-top:24px;position:relative;z-index:1}
+.progress-label{display:flex;justify-content:space-between;gap:10px;color:#dce5ef;font-size:12px;margin-bottom:9px}
+.progress-track{height:10px;background:rgba(255,255,255,.17);border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#39c995,#8be5c4);border-radius:20px;transition:width .25s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 24px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:15px 16px;box-shadow:0 4px 15px rgba(21,38,62,.025)}
+.stat span{display:block;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px}
+.stat strong{display:block;font-size:22px;margin-top:6px;letter-spacing:-.5px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:0 2px 13px}
+.section-head h3{font-size:18px;margin:0;letter-spacing:-.4px}
+.section-head p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.legend{font-size:11px;color:var(--muted);white-space:nowrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:5px}
+.weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.week{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 13px 12px;min-width:0;transition:.18s;cursor:pointer;position:relative}
+.week:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(21,38,62,.07);border-color:#cbd8e6}
+.week.done{background:var(--soft);border-color:#b9e8d5}
+.week-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.week-no{font-size:11px;color:var(--muted);font-weight:700}
+.check{width:21px;height:21px;border:1.5px solid #c7d2df;border-radius:7px;display:grid;place-items:center;color:transparent;font-size:13px;flex:none}
+.week.done .check{background:var(--accent);border-color:var(--accent);color:white}
+.amount{font-size:20px;font-weight:800;letter-spacing:-.5px;margin-top:8px}
+.week-foot{font-size:10px;color:var(--muted);margin-top:3px}
+.week.done .amount{color:var(--accent-dark)}
+.footer{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-top:22px;padding:16px 2px 0;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+.footer strong{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:11px 16px;border-radius:10px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.weeks{grid-template-columns:repeat(3,minmax(0,1fr))}.app{padding:17px 13px 30px}.hero{padding:22px 19px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:19px}}
+@media(max-width:480px){.weeks{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.week{padding:12px}.amount{font-size:19px}.topbar{align-items:flex-start}.top-actions{flex-direction:column}.btn{padding:8px 10px}.hero-top{gap:8px}.total{min-width:112px}.total strong{font-size:25px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat span{font-size:9px}.stat strong{font-size:16px}.section-head{align-items:flex-start;flex-direction:column}.legend{white-space:normal}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">₹</div>
+      <div><h1>MY SAVINGS</h1><p>Small steps. Strong future.</p></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="resetBtn" type="button">Reset progress</button>
+      <button class="btn primary" id="saveBtn" type="button">Save backup</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">Your 12-month money goal</div>
+        <h2>52 Week Savings Challenge</h2>
+        <p>Save a little every week. Build a habit that lasts.</p>
+      </div>
+      <div class="total"><small>Total saved</small><strong id="totalSaved">₹0</strong></div>
+    </div>
+    <div class="progress-area">
+      <div class="progress-label"><span id="progressText">0 of 52 weeks completed</span><span id="percentText">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Savings summary">
+    <div class="stat"><span>Target amount</span><strong id="targetAmount">₹10,036</strong></div>
+    <div class="stat"><span>Weeks completed</span><strong id="completedCount">0 / 52</strong></div>
+    <div class="stat"><span>Still to save</span><strong id="remainingAmount">₹10,036</strong></div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div><h3>Your weekly plan</h3><p>Tap a week to mark it as saved. Tap again to undo.</p></div>
+      <div class="legend"><i></i> Completed week</div>
+    </div>
+    <div class="weeks" id="weeksGrid"></div>
+  </section>
+
+  <footer class="footer">
+    <span><strong>52 weeks.</strong> One consistent habit.</span>
+    <span>Progress is saved on this device.</span>
+  </footer>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  const START = 40;
+  const INCREASE = 6;
+  const WEEKS = 52;
+  const STORAGE_KEY = "my52WeekSavings_v1";
+  const amounts = Array.from({length: WEEKS}, (_, i) => START + i * INCREASE);
+  const target = amounts.reduce((sum, value) => sum + value, 0);
+  let completed = loadProgress();
+
+  const money = value => "₹" + value.toLocaleString("en-IN");
+  const grid = document.getElementById("weeksGrid");
+
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return new Set(Array.isArray(saved) ? saved.filter(n => Number.isInteger(n) && n >= 1 && n <= WEEKS) : []);
+    } catch { return new Set(); }
+  }
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
+  }
+  function renderWeeks() {
+    grid.innerHTML = "";
+    amounts.forEach((amount, index) => {
+      const weekNo = index + 1;
+      const isDone = completed.has(weekNo);
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "week" + (isDone ? " done" : "");
+      card.setAttribute("aria-pressed", String(isDone));
+      card.setAttribute("aria-label", `Week ${weekNo}, ${money(amount)}, ${isDone ? "completed" : "not completed"}`);
+      card.innerHTML = `
+        <div class="week-top">
+          <span class="week-no">WEEK ${String(weekNo).padStart(2,"0")}</span>
+          <span class="check" aria-hidden="true">✓</span>
+        </div>
+        <div class="amount">${money(amount)}</div>
+        <div class="week-foot">${isDone ? "Saved successfully" : "Tap to mark saved"}</div>`;
+      card.addEventListener("click", () => toggleWeek(weekNo));
+      grid.appendChild(card);
+    });
+  }
+  function updateSummary() {
+    const count = completed.size;
+    const saved = [...completed].reduce((sum, week) => sum + amounts[week - 1], 0);
+    const percent = Math.round((count / WEEKS) * 100);
+    document.getElementById("totalSaved").textContent = money(saved);
+    document.getElementById("targetAmount").textContent = money(target);
+    document.getElementById("completedCount").textContent = `${count} / ${WEEKS}`;
+    document.getElementById("remainingAmount").textContent = money(target - saved);
+    document.getElementById("progressText").textContent = `${count} of ${WEEKS} weeks completed`;
+    document.getElementById("percentText").textContent = `${percent}%`;
+    document.getElementById("progressFill").style.width = `${percent}%`;
+  }
+  function toggleWeek(weekNo) {
+    if (completed.has(weekNo)) completed.delete(weekNo);
+    else completed.add(weekNo);
+    persist();
+    renderWeeks();
+    updateSummary();
+    showToast(completed.has(weekNo) ? `Week ${weekNo} marked as saved` : `Week ${weekNo} updated`);
+  }
+  function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.remove("show"), 1800);
+  }
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (!confirm("Reset all 52 weeks? This will clear your saved progress.")) return;
+    completed.clear();
+    persist();
+    renderWeeks();
+    updateSummary();
+    showToast("Progress has been reset");
+  });
+  document.getElementById("saveBtn").addEventListener("click", () => {
+    const data = {
+      title: "52 Week Savings Tracker",
+      currency: "INR",
+      weeklyAmounts: amounts,
+      completedWeeks: [...completed],
+      savedAmount: [...completed].reduce((sum, week) => sum + amounts[week - 1], 0),
+      targetAmount: target
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "my-52-week-savings-backup.json";
+    link.click();
+    URL.revokeObjectURL(url);
+    showToast("Backup file downloaded");
+  });
+
+  renderWeeks();
+  updateSummary();
+})();
+</script>
+</body>
+</html>
